@@ -1,21 +1,8 @@
 name: build-docker
 
-# Builds the docker image when its role, its tests or the shared pipeline
-# change on main, or on demand. No schedule: builds only run when needed.
+# Builds the docker image. Manual only (Actions tab, "Run workflow"): every
+# build creates billable AWS resources, so nothing builds automatically.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ansible/docker.yml
-      - ansible/roles/common/**
-      - ansible/roles/docker/**
-      - tests/goss/common.yaml
-      - tests/goss/docker.yaml
-      - packer/**
-      - scripts/**
-      - security/**
-      - .github/workflows/reusable-build.yml
-      - .github/workflows/build-docker.yml
   workflow_dispatch:
 
 permissions:

@@ -24,7 +24,7 @@ encrypted root disk.
 ## How an image is built
 
 ```text
- build-<app>.yml  (on a change to that app, or on demand)
+ build-<app>.yml  (started by hand: Actions tab, "Run workflow")
         │
         ▼
  reusable-build.yml  (the shared pipeline, written once)
