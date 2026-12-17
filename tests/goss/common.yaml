@@ -16,6 +16,10 @@ file:
     exists: true
     contents:
       - 'APT::Periodic::Unattended-Upgrade "1";'
+  /snap:
+    exists: false
+  /var/lib/snapd:
+    exists: false
 
 package:
   auditd:
@@ -28,6 +32,8 @@ package:
     installed: false
   inetutils-telnet:
     installed: false
+  snapd:
+    installed: false
 
 service:
   auditd:
@@ -37,10 +43,6 @@ service:
     enabled: true
     running: true
   unattended-upgrades:
-    enabled: true
-    running: true
-  # Lets admins connect through AWS Systems Manager instead of SSH.
-  snap.amazon-ssm-agent.amazon-ssm-agent:
     enabled: true
     running: true
 

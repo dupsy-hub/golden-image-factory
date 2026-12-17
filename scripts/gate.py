@@ -23,12 +23,14 @@ import argparse
 import datetime as dt
 import json
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 
 BLOCKING_SEVERITIES = ("CRITICAL", "HIGH")
+MAX_UNFIXED_PACKAGES = 10
 SEVERITY_ORDER = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 
 
@@ -169,7 +171,14 @@ def render_summary(decision: Decision) -> str:
         lines += ["", "### Accepted", "", "| ID | Package | Reason | Expires |", "| --- | --- | --- | --- |"]
         lines += [f"| {f.vuln_id} | {f.package} | {e.reason} | {e.expires} |" for f, e in decision.accepted]
     if decision.unfixed:
-        lines += ["", "### No fix yet", "", header, *map(row, decision.unfixed)]
+        # One line per package: a kernel alone can have thousands of these, and
+        # a full list would bury the findings that block. Every finding is
+        # still in vulnerabilities.json.
+        per_package = Counter(f.package for f in decision.unfixed).most_common()
+        lines += ["", "### No fix yet (not blocking)", "", "| Package | Critical/high |", "| --- | --- |"]
+        lines += [f"| {package} | {count} |" for package, count in per_package[:MAX_UNFIXED_PACKAGES]]
+        if len(per_package) > MAX_UNFIXED_PACKAGES:
+            lines.append(f"| {len(per_package) - MAX_UNFIXED_PACKAGES} more packages | see vulnerabilities.json |")
     if decision.expired:
         lines += ["", "### Expired exceptions (remove them or renew with a new reason)", ""]
         lines += [f"- {e.vuln_id} (expired {e.expires})" for e in decision.expired]

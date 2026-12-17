@@ -16,7 +16,8 @@ with a software bill of materials (SBOM) and a signed build record.
 | `golden-docker-<version>` | Docker Engine from Docker's signed repository, log rotation, `live-restore`, `no-new-privileges` |
 
 Every image starts from the latest official Ubuntu 24.04 LTS image and gets
-the same hardened base (the `common` role): all updates applied, automatic
+the same hardened base (the `common` role): snaps removed (apt cannot update
+the libraries they bundle), all updates applied, automatic
 security updates, SSH hardening (no root login, no passwords), kernel
 network hardening, audit rules, Amazon Time Sync, IMDSv2 only and an
 encrypted root disk.
