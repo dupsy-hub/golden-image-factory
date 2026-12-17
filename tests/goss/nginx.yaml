@@ -1,0 +1,36 @@
+# nginx image checks. Runs after common.yaml.
+
+package:
+  nginx:
+    installed: true
+
+service:
+  nginx:
+    enabled: true
+    running: true
+
+port:
+  tcp:80:
+    listening: true
+
+file:
+  /etc/nginx/sites-enabled/default:
+    exists: false
+
+http:
+  http://localhost/healthz:
+    status: 200
+    body:
+      - ok
+  http://localhost/:
+    status: 200
+    headers:
+      - "X-Frame-Options: DENY"
+      - "X-Content-Type-Options: nosniff"
+
+command:
+  nginx-hides-its-version:
+    exec: curl -sI http://localhost/
+    exit-status: 0
+    stdout:
+      - "!/nginx\\/[0-9]/"

@@ -1,0 +1,20 @@
+# Vulnerabilities accepted for a limited time.
+#
+# The release gate (scripts/gate.py) blocks an image when it has a CRITICAL
+# or HIGH vulnerability that already has a fix. Add an entry here only when
+# the fix cannot be taken yet, and say why. When an entry expires the image
+# is blocked again, so every accepted risk is looked at again.
+#
+# Fields:
+#   id       CVE or advisory ID, as Trivy reports it (required)
+#   package  limit the exception to one package (optional)
+#   reason   why it is safe to ship for now (required)
+#   expires  YYYY-MM-DD, at most 90 days ahead (required)
+#
+# Example:
+#   - id: CVE-2026-12345
+#     package: openssl
+#     reason: Fixed package not yet published for noble-updates; not reachable (no TLS server on this image).
+#     expires: 2027-02-28
+
+exceptions: []

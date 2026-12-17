@@ -1,0 +1,11 @@
+galaxy_info:
+  role_name: docker
+  author: dupsy-hub
+  description: Docker Engine from Docker's signed repository, with log rotation and safer defaults.
+  license: MIT
+  min_ansible_version: "2.17"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+dependencies: []

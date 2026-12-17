@@ -1,0 +1,24 @@
+# Written to /etc/golden-image-release. Packer passes the real values.
+common_image_app: unknown
+common_image_version: unknown
+common_image_git_commit: unknown
+common_image_build_url: unknown
+
+common_packages:
+  - auditd
+  - chrony
+  - unattended-upgrades
+  - ca-certificates
+  - curl
+
+# Clear-text remote access clients that have no place on a server.
+common_removed_packages:
+  - telnet
+  - inetutils-telnet
+  - ftp
+  - rsh-client
+
+# Amazon Time Sync Service, reachable from every EC2 instance.
+common_ntp_server: 169.254.169.123
+
+common_ssh_max_auth_tries: 3

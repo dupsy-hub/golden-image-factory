@@ -1,0 +1,10 @@
+profile: production
+
+exclude_paths:
+  - .github/
+  - bootstrap/
+  - output/
+  - packer/
+  - tests/
+  - security/
+  - .pre-commit-config.yaml
