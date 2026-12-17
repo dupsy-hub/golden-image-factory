@@ -1,0 +1,31 @@
+name: build-postgresql
+
+# Builds the postgresql image when its role, its tests or the shared pipeline
+# change on main, or on demand. No schedule: builds only run when needed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ansible/postgresql.yml
+      - ansible/roles/common/**
+      - ansible/roles/postgresql/**
+      - tests/goss/common.yaml
+      - tests/goss/postgresql.yaml
+      - packer/**
+      - scripts/**
+      - security/**
+      - .github/workflows/reusable-build.yml
+      - .github/workflows/build-postgresql.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      app: postgresql
+    permissions:
+      contents: read
+      id-token: write

@@ -1,0 +1,31 @@
+name: build-docker
+
+# Builds the docker image when its role, its tests or the shared pipeline
+# change on main, or on demand. No schedule: builds only run when needed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ansible/docker.yml
+      - ansible/roles/common/**
+      - ansible/roles/docker/**
+      - tests/goss/common.yaml
+      - tests/goss/docker.yaml
+      - packer/**
+      - scripts/**
+      - security/**
+      - .github/workflows/reusable-build.yml
+      - .github/workflows/build-docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      app: docker
+    permissions:
+      contents: read
+      id-token: write
