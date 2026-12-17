@@ -1,0 +1,14 @@
+# Managed by golden-image-factory (common role). Do not edit on the server:
+# change the image instead.
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no
+MaxAuthTries {{ common_ssh_max_auth_tries }}
+LoginGraceTime 30
+ClientAliveInterval 300
+ClientAliveCountMax 2
+Banner /etc/issue.net

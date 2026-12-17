@@ -1,0 +1,83 @@
+# Checks every golden image must pass, whatever the app.
+# Runs inside the build server (scripts/run-goss.sh). A failure stops the
+# build before any image is created.
+
+file:
+  /etc/golden-image-release:
+    exists: true
+    mode: "0644"
+    owner: root
+    contents:
+      - "/^IMAGE_VERSION=.+/"
+  /etc/ssh/sshd_config.d/10-hardening.conf:
+    exists: true
+    owner: root
+  /etc/apt/apt.conf.d/20auto-upgrades:
+    exists: true
+    contents:
+      - 'APT::Periodic::Unattended-Upgrade "1";'
+
+package:
+  auditd:
+    installed: true
+  chrony:
+    installed: true
+  unattended-upgrades:
+    installed: true
+  telnet:
+    installed: false
+  inetutils-telnet:
+    installed: false
+
+service:
+  auditd:
+    enabled: true
+    running: true
+  chrony:
+    enabled: true
+    running: true
+  unattended-upgrades:
+    enabled: true
+    running: true
+  # Lets admins connect through AWS Systems Manager instead of SSH.
+  snap.amazon-ssm-agent.amazon-ssm-agent:
+    enabled: true
+    running: true
+
+kernel-param:
+  net.ipv4.conf.all.accept_redirects:
+    value: "0"
+  net.ipv4.conf.all.send_redirects:
+    value: "0"
+  net.ipv4.conf.all.accept_source_route:
+    value: "0"
+  net.ipv4.tcp_syncookies:
+    value: "1"
+  kernel.kptr_restrict:
+    value: "2"
+  kernel.dmesg_restrict:
+    value: "1"
+
+command:
+  # sshd -T prints the settings sshd will actually use, after all files
+  # are merged, so this catches an override in another file.
+  ssh-effective-settings:
+    exec: /usr/sbin/sshd -T
+    exit-status: 0
+    stdout:
+      - permitrootlogin no
+      - passwordauthentication no
+      - kbdinteractiveauthentication no
+      - x11forwarding no
+      - allowtcpforwarding no
+      - maxauthtries 3
+  time-from-amazon-time-sync:
+    exec: chronyc -n sources
+    exit-status: 0
+    stdout:
+      - 169.254.169.123
+  audit-rules-loaded:
+    exec: auditctl -l
+    exit-status: 0
+    stdout:
+      - "-w /etc/shadow -p wa -k identity"

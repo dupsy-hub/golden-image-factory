@@ -1,0 +1,103 @@
+- name: Upgrade every package to the latest version
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: dist
+    autoremove: true
+
+- name: Install baseline packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+
+- name: Remove clear-text remote access clients
+  ansible.builtin.apt:
+    name: "{{ common_removed_packages }}"
+    state: absent
+    purge: true
+
+- name: Turn on automatic security updates
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      // Managed by golden-image-factory (common role)
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Harden the SSH server
+  ansible.builtin.template:
+    src: sshd-hardening.conf.j2
+    # sshd uses the first value it reads, and reads these files in name
+    # order, so 10- wins over the cloud image's 60-cloudimg-settings.conf.
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+
+- name: Set a login banner
+  ansible.builtin.copy:
+    dest: /etc/issue.net
+    content: |
+      Authorised access only. Activity on this system is logged.
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Harden kernel network and memory settings
+  ansible.builtin.template:
+    src: sysctl-hardening.conf.j2
+    dest: /etc/sysctl.d/60-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply kernel settings
+
+- name: Use the Amazon Time Sync Service
+  ansible.builtin.copy:
+    dest: /etc/chrony/sources.d/amazon-time-sync.sources
+    content: |
+      # Managed by golden-image-factory (common role)
+      server {{ common_ntp_server }} prefer iburst minpoll 4 maxpoll 4
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chrony
+
+- name: Audit changes to accounts, sudo and SSH settings
+  ansible.builtin.copy:
+    dest: /etc/audit/rules.d/50-golden-image.rules
+    content: |
+      # Managed by golden-image-factory (common role)
+      -w /etc/passwd -p wa -k identity
+      -w /etc/shadow -p wa -k identity
+      -w /etc/group -p wa -k identity
+      -w /etc/gshadow -p wa -k identity
+      -w /etc/sudoers -p wa -k sudoers
+      -w /etc/sudoers.d/ -p wa -k sudoers
+      -w /etc/ssh/sshd_config -p wa -k sshd
+      -w /etc/ssh/sshd_config.d/ -p wa -k sshd
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Load audit rules
+
+- name: Start services at boot
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - auditd
+    - chrony
+    - unattended-upgrades
+
+- name: Record what this image is
+  ansible.builtin.template:
+    src: golden-image-release.j2
+    dest: /etc/golden-image-release
+    owner: root
+    group: root
+    mode: "0644"

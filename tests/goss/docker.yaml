@@ -1,0 +1,34 @@
+# Docker image checks. Runs after common.yaml.
+
+package:
+  docker-ce:
+    installed: true
+  docker-compose-plugin:
+    installed: true
+
+service:
+  containerd:
+    enabled: true
+    running: true
+  docker:
+    enabled: true
+    running: true
+
+file:
+  /etc/apt/keyrings/docker.asc:
+    exists: true
+  /etc/docker/daemon.json:
+    exists: true
+
+command:
+  # docker info --format json avoids Go template braces, which goss would
+  # try to render itself.
+  docker-daemon-settings:
+    exec: docker info --format json
+    exit-status: 0
+    stdout:
+      - '"LiveRestoreEnabled":true'
+      - '"LoggingDriver":"json-file"'
+  docker-compose-available:
+    exec: docker compose version
+    exit-status: 0

@@ -1,0 +1,36 @@
+# PostgreSQL image checks. Runs after common.yaml.
+
+package:
+  postgresql:
+    installed: true
+
+service:
+  postgresql:
+    enabled: true
+    running: true
+  postgresql@16-main:
+    running: true
+
+port:
+  # Listens on localhost only.
+  tcp:5432:
+    listening: true
+    ip:
+      - 127.0.0.1
+
+command:
+  postgres-accepts-local-connections:
+    exec: runuser -u postgres -- psql -tAc 'SELECT 1'
+    exit-status: 0
+    stdout:
+      - "1"
+  postgres-uses-scram-passwords:
+    exec: runuser -u postgres -- psql -tAc 'SHOW password_encryption'
+    exit-status: 0
+    stdout:
+      - scram-sha-256
+  postgres-listens-on-localhost-only:
+    exec: runuser -u postgres -- psql -tAc 'SHOW listen_addresses'
+    exit-status: 0
+    stdout:
+      - "/^localhost$/"

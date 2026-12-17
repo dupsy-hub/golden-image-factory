@@ -1,0 +1,63 @@
+- name: Install nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Hide the nginx version in responses and error pages
+  ansible.builtin.copy:
+    dest: /etc/nginx/conf.d/00-hardening.conf
+    content: |
+      # Managed by golden-image-factory (nginx role)
+      server_tokens off;
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Remove the default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Create the web root
+  ansible.builtin.file:
+    path: "{{ nginx_web_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Add a placeholder page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ nginx_web_root }}/index.html"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Add the site
+  ansible.builtin.template:
+    src: golden-site.conf.j2
+    dest: /etc/nginx/sites-available/golden.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Enable the site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/golden.conf
+    dest: /etc/nginx/sites-enabled/golden.conf
+    state: link
+  notify: Reload nginx
+
+- name: Check the nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Start nginx at boot
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: started

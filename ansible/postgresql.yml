@@ -1,0 +1,6 @@
+- name: Build the postgresql golden image
+  hosts: all
+  become: true
+  roles:
+    - role: common
+    - role: postgresql

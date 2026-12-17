@@ -1,0 +1,6 @@
+# Ubuntu 24.04 ships PostgreSQL 16.
+postgresql_version: "16"
+
+# Only local clients by default. Open it per server, together with a
+# security group rule, when another server needs access.
+postgresql_listen_addresses: localhost
