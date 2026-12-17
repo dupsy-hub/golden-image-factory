@@ -1,11 +1,13 @@
 # golden-image-factory
 
+[![ci](https://github.com/dupsy-hub/golden-image-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/dupsy-hub/golden-image-factory/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/dupsy-hub/golden-image-factory)](https://github.com/dupsy-hub/golden-image-factory/releases)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 A pipeline that builds hardened, tested and scanned AWS machine images
 (AMIs) with Packer and Ansible. An image is only created when its tests pass
 and it has no fixable critical or high vulnerabilities. Every image ships
 with a software bill of materials (SBOM) and a signed build record.
-
-> Status: in progress.
 
 ## Images
 
@@ -21,6 +23,10 @@ the libraries they bundle), all updates applied, automatic
 security updates, SSH hardening (no root login, no passwords), kernel
 network hardening, audit rules, Amazon Time Sync, IMDSv2 only and an
 encrypted root disk.
+
+The nginx image has been built end to end in AWS (see
+[Build results](#build-results)). The postgresql and docker images pass the
+same free checks but have not been built yet.
 
 ## How an image is built
 
@@ -70,8 +76,38 @@ Re-scan an old SBOM at any time to see which new CVEs affect an image that
 is already published, without rebuilding it:
 
 ```bash
-make scan DIR=output/nginx/2026.12.17.4
+make scan DIR=output/nginx/2026.12.17.2
 ```
+
+## Build results
+
+The first two real builds of the nginx image, on 17 December 2026:
+
+| | [Build 1](https://github.com/dupsy-hub/golden-image-factory/actions/runs/50130486917) | [Build 2](https://github.com/dupsy-hub/golden-image-factory/actions/runs/50133343568) |
+| --- | --- | --- |
+| goss tests | 44 of 44 passed | 45 of 45 passed |
+| SBOM entries | 898 | 652 |
+| Fixable critical/high | **92** | **0** |
+| Critical/high with no fix yet | 2,806 | 2,806 |
+| Exceptions used | 0 | 0 |
+| Gate | **Blocked, no image created** | **Passed, image created and signed** |
+
+All 92 blocking findings were in libraries bundled inside Ubuntu's
+preinstalled snaps (`snapd`, `core22`, `amazon-ssm-agent`), which apt cannot
+update. The fix was to remove snaps from the image
+([#2](https://github.com/dupsy-hub/golden-image-factory/pull/2)), not to
+loosen the gate. The trade-off is that servers have no SSM agent, so admins
+log in with an SSH key.
+
+The findings with no fix yet are all in Linux kernel packages: 660 different
+CVEs, each listed once for every kernel package it affects.
+
+After build 2, the evidence checksums and both signatures were verified, and
+a modified copy of the SBOM was rejected. The image and the AWS resources
+were then deleted to keep the running cost at zero.
+
+Known limit: the tests run on the build server before cleanup. No server has
+been started from the finished image yet.
 
 ## Evidence for each image
 
