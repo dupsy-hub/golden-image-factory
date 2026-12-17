@@ -94,6 +94,14 @@ class GateTest(unittest.TestCase):
         data = {"Results": [{"Vulnerabilities": [vuln("CVE-1", "HIGH")]}, {"Vulnerabilities": [vuln("CVE-1", "HIGH")]}]}
         self.assertEqual(run(data, None).total, 1)
 
+    def test_summary_groups_unfixed_by_package_but_lists_blocking(self):
+        unfixed = [vuln(f"CVE-{n}", "HIGH", fixed="", package=f"linux-{n % 12}") for n in range(60)]
+        summary = gate.render_summary(run(report(vuln("CVE-BLOCK", "HIGH"), *unfixed), None))
+        self.assertIn("| HIGH | CVE-BLOCK | openssl | 1.0 | 1.2 |", summary)
+        self.assertIn("| linux-0 | 5 |", summary)
+        self.assertIn("| 2 more packages |", summary)
+        self.assertNotIn("CVE-59", summary)
+
     def test_main_exit_codes_and_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)

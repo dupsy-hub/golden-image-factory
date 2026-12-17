@@ -1,3 +1,22 @@
+# Snaps bundle their own copies of libraries, which apt cannot update, and a
+# server image does not need them. This also removes the preinstalled SSM
+# agent, which Ubuntu ships as a snap: log in with an SSH key instead.
+- name: Remove snapd and every snap
+  ansible.builtin.apt:
+    name: snapd
+    state: absent
+    purge: true
+
+- name: Remove files left behind by snaps
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /snap
+    - /var/snap
+    - /var/lib/snapd
+    - /root/snap
+
 - name: Upgrade every package to the latest version
   ansible.builtin.apt:
     update_cache: true
