@@ -1,0 +1,29 @@
+# Build output: SBOMs, scan reports and Packer manifests written per build
+output/
+
+# Packer cache and logs
+packer_cache/
+crash.log
+packer.log
+
+# Terraform (bootstrap) working files and state: never commit state
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Ansible
+*.retry
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
